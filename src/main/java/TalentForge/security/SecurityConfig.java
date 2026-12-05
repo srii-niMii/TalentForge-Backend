@@ -214,7 +214,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(
                 List.of(
-                        "http://localhost:5173"
+                        "https://talent-forge-frontend-tau.vercel.app/"
                 )
         );
 
