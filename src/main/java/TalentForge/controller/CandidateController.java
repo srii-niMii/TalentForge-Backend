@@ -47,6 +47,18 @@ public class CandidateController {
 
     }
 
+    @GetMapping("/application/{id}")
+    public Candidate getMyApplication(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+
+        return candidateService.getMyApplication(
+                id,
+                authentication.getName()
+        );
+    }
+
     @GetMapping("/{id}")
     public Candidate getCandidateById(@PathVariable Long id) {
         return candidateService.getCandidateById(id);

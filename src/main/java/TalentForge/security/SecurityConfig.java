@@ -18,17 +18,13 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
-
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter
     ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
-
-
 
     @Bean
     public SecurityFilterChain securityFilterChain(
@@ -60,30 +56,31 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.OPTIONS,
                                 "/**"
-                        )
-                        .permitAll()
+                        ).permitAll()
+
+                        .requestMatchers(
+                                "/api/auth/**"
+                        ).permitAll()
 
 
-                        .requestMatchers("/api/auth/**")
-                        .permitAll()
-
-
-                        .requestMatchers("/api/public/**")
-                        .permitAll()
-
+                        .requestMatchers(
+                                "/api/public/**"
+                        ).permitAll()
 
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
+                        ).permitAll()
+
+                        .requestMatchers(
+                                "/api/admin/**"
+                        ).hasRole("ADMIN")
+
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/jobs/open"
                         )
-                        .permitAll()
-
-
-                        .requestMatchers("/api/admin/**")
-                        .hasRole("ADMIN")
-
-
-                        .requestMatchers("/api/jobs/open")
                         .hasAnyRole(
                                 "ADMIN",
                                 "RECRUITER",
@@ -91,11 +88,77 @@ public class SecurityConfig {
                         )
 
 
-                        .requestMatchers("/api/jobs/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/jobs/search"
+                        )
+                        .hasAnyRole(
+                                "ADMIN",
+                                "RECRUITER",
+                                "CANDIDATE"
+                        )
+
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/jobs/**"
+                        )
+                        .hasAnyRole(
+                                "ADMIN",
+                                "RECRUITER",
+                                "CANDIDATE"
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/jobs/**"
+                        )
                         .hasAnyRole(
                                 "ADMIN",
                                 "RECRUITER"
                         )
+
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/jobs/**"
+                        )
+                        .hasAnyRole(
+                                "ADMIN",
+                                "RECRUITER"
+                        )
+
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/jobs/**"
+                        )
+                        .hasAnyRole(
+                                "ADMIN",
+                                "RECRUITER"
+                        )
+
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/jobs/**"
+                        )
+                        .hasAnyRole(
+                                "ADMIN",
+                                "RECRUITER"
+                        )
+
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/jobs"
+                        )
+                        .hasAnyRole(
+                                "ADMIN",
+                                "RECRUITER"
+                        )
+
+
 
                         .requestMatchers(
                                 HttpMethod.POST,
@@ -103,45 +166,57 @@ public class SecurityConfig {
                         )
                         .hasRole("CANDIDATE")
 
-                        .requestMatchers("/api/candidates/**")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/candidates/my-applications"
+                        )
+                        .hasRole("CANDIDATE")
+
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/candidates/application/**"
+                        )
+                        .hasRole("CANDIDATE")
+
+
+                        .requestMatchers(
+                                "/api/candidates/**"
+                        )
                         .hasAnyRole(
                                 "ADMIN",
-                                "RECRUITER"
+                                "RECRUITER",
+                                "CANDIDATE"
                         )
+
 
 
                         .anyRequest()
                         .authenticated()
-
                 )
-
 
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 );
 
-
         return http.build();
     }
-
 
 
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
-
         CorsConfiguration configuration =
                 new CorsConfiguration();
-
 
         configuration.setAllowedOrigins(
                 List.of(
                         "http://localhost:5173"
                 )
         );
-
 
         configuration.setAllowedMethods(
                 List.of(
@@ -154,27 +229,19 @@ public class SecurityConfig {
                 )
         );
 
-
         configuration.setAllowedHeaders(
-                List.of(
-                        "*"
-                )
+                List.of("*")
         );
-
 
         configuration.setAllowCredentials(true);
 
-
-
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
-
 
         source.registerCorsConfiguration(
                 "/**",
                 configuration
         );
-
 
         return source;
     }
@@ -186,7 +253,5 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
 
         return new BCryptPasswordEncoder();
-
     }
-
 }
