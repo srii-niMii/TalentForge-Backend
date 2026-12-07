@@ -59,7 +59,8 @@ public class SecurityConfig {
                         ).permitAll()
 
                         .requestMatchers(
-                                "/api/auth/**"
+                                        "/auth/**",
+                                         "/api/auth/**"
                         ).permitAll()
 
 
@@ -214,7 +215,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(
                 List.of(
-                        "https://talent-forge-frontend-tau.vercel.app/"
+                        "https://talent-forge-frontend-tau.vercel.app"
                 )
         );
 
